@@ -1,0 +1,8 @@
+#!/usr/bin/env node
+// CLI entry point. Node runs this file the same way on macOS, Linux and Windows
+// (npm creates the .cmd shims), so no bash is required. GUI apps on macOS get a
+// bare PATH, so add the usual Node install locations there before loading the CLI.
+if (process.platform === 'darwin') {
+  process.env.PATH = ['/opt/homebrew/bin', '/usr/local/bin', '/usr/bin', '/bin', '/usr/sbin', '/sbin', process.env.PATH || ''].join(':');
+}
+await import('../src/cli.js');

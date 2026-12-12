@@ -1,0 +1,7 @@
+# Keep source and scripts LF everywhere (Node needs a clean shebang line on POSIX);
+# Windows batch files keep CRLF so cmd.exe parses them reliably.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.png binary

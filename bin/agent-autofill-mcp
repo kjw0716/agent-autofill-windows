@@ -1,0 +1,4 @@
+#!/usr/bin/env node
+// MCP launcher for Claude Desktop / Claude Code. Node runs this file the same way
+// on macOS, Linux and Windows (npm creates the .cmd shims), so no bash is required.
+await import('../src/server.js');
