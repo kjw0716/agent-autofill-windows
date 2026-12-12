@@ -85,7 +85,9 @@ function startSite() {
 }
 
 async function launch(dir, extra) {
-  const proc = spawn(chromium, [`--user-data-dir=${dir}`, '--headless=new', '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check', ...extra, 'about:blank'], { stdio: 'ignore' });
+  // --disable-gpu keeps the GPU process from stalling navigation on headless
+  // Windows CI runners (a plain Page.navigate then returns net::ERR_ABORTED).
+  const proc = spawn(chromium, [`--user-data-dir=${dir}`, '--headless=new', '--disable-gpu', '--no-sandbox', '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check', ...extra, 'about:blank'], { stdio: 'ignore' });
   const f = path.join(dir, 'DevToolsActivePort');
   for (let i = 0; i < 100 && !fs.existsSync(f); i++) await new Promise((r) => setTimeout(r, 100));
   const port = fs.readFileSync(f, 'utf8').split('\n')[0];

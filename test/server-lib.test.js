@@ -25,7 +25,7 @@ function startSite() {
 }
 
 async function launch(dir) {
-  const proc = spawn(chromium, [`--user-data-dir=${dir}`, '--headless=new', '--remote-debugging-port=0', '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+  const proc = spawn(chromium, [`--user-data-dir=${dir}`, '--headless=new', '--disable-gpu', '--no-sandbox', '--remote-debugging-port=0', '--no-first-run', 'about:blank'], { stdio: 'ignore' });
   const f = path.join(dir, 'DevToolsActivePort');
   for (let i = 0; i < 100 && !fs.existsSync(f); i++) await new Promise((r) => setTimeout(r, 100));
   return { proc, endpoint: `http://127.0.0.1:${fs.readFileSync(f, 'utf8').split('\n')[0]}` };
