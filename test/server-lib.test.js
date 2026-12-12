@@ -52,10 +52,10 @@ async function pageSession(endpoint, urlPart) {
 }
 
 async function openPage(endpoint, url, timeoutMs = 30_000) {
-  // `/json/new?url` sets the target's URL but does not always commit the navigation
-  // (cold Chromium starts on Windows CI can take seconds), so navigate explicitly
-  // over CDP, retry, and wait for the URL to match before checking readyState.
-  const target = await (await fetch(`${endpoint}/json/new?${encodeURI(url)}`, { method: 'PUT' })).json();
+  // Open an empty target first, then navigate once. Opening `/json/new?url` and
+  // also calling Page.navigate aborts the still-pending navigation (net::ERR_ABORTED)
+  // on slower CI runners, leaving the page on about:blank.
+  const target = await (await fetch(`${endpoint}/json/new?about:blank`, { method: 'PUT' })).json();
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r) => (ws.onopen = r));
   let seq = 0;
@@ -74,12 +74,15 @@ async function openPage(endpoint, url, timeoutMs = 30_000) {
   try {
     const deadline = Date.now() + timeoutMs;
     let href = '';
-    let tries = 0;
+    let lastNav = 0;
     while (Date.now() < deadline) {
       href = (await evaluate('location.href')) || href;
       const matches = href === url || href.startsWith(url);
       if (matches && (await evaluate('document.readyState')) === 'complete') return;
-      if (!matches && tries++ % 10 === 0) await send('Page.navigate', { url }).catch(() => {});
+      if (!matches && Date.now() - lastNav > 3000) {
+        lastNav = Date.now();
+        await send('Page.navigate', { url }).catch(() => {});
+      }
       await new Promise((r) => setTimeout(r, 500));
     }
     throw new Error(`openPage: ${url} did not load within ${timeoutMs} ms (last href: ${href || 'empty'})`);

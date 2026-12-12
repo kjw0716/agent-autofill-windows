@@ -20,7 +20,7 @@ console.log('port file after', Date.now() - t0, 'ms');
 const port = fs.readFileSync(f, 'utf8').split('\n')[0];
 const endpoint = `http://127.0.0.1:${port}`;
 const t1 = Date.now();
-const target = await (await fetch(`${endpoint}/json/new?${encodeURI(url)}`, { method: 'PUT' })).json();
+const target = await (await fetch(`${endpoint}/json/new?about:blank`, { method: 'PUT' })).json();
 console.log('json/new after', Date.now() - t1, 'ms →', JSON.stringify({ url: target.url, ws: Boolean(target.webSocketDebuggerUrl) }));
 const ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((r) => (ws.onopen = r));
