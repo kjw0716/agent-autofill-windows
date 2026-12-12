@@ -126,8 +126,11 @@ async function openPage(endpoint, url) {
   try {
     await send('Page.navigate', { url });
     for (let i = 0; i < 100; i++) {
-      const v = await send('Runtime.evaluate', { expression: 'document.readyState', returnByValue: true });
-      if (v.result?.result?.value === 'complete') return;
+      const href = (await send('Runtime.evaluate', { expression: 'location.href', returnByValue: true })).result?.result?.value || '';
+      if (href === url || href.startsWith(url)) {
+        const ready = (await send('Runtime.evaluate', { expression: 'document.readyState', returnByValue: true })).result?.result?.value;
+        if (ready === 'complete') return;
+      }
       await new Promise((r) => setTimeout(r, 100));
     }
   } finally {
