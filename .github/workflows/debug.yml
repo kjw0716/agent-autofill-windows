@@ -13,3 +13,4 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx -y playwright@1.66.0 install chromium
       - run: node test/debug-open.mjs
+      - run: node test/debug-open2.mjs
