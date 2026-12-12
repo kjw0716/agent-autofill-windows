@@ -105,9 +105,10 @@ async function cdpEval(endpoint, urlPart, expr) {
   ws.close();
   return out;
 }
-async function openPage(endpoint, url) {
+async function openPage(endpoint, url, timeoutMs = 30_000) {
   // `/json/new?url` can leave the target on about:blank on Windows headless builds,
-  // so navigate explicitly over CDP before waiting for the page.
+  // and cold Chromium starts on CI are slow, so navigate explicitly over CDP,
+  // retry, and wait for the URL to match before checking readyState.
   const target = await (await fetch(`${endpoint}/json/new?${encodeURI(url)}`, { method: 'PUT' })).json();
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r) => (ws.onopen = r));
@@ -123,16 +124,19 @@ async function openPage(endpoint, url) {
     pending.set(id, res);
     ws.send(JSON.stringify({ id, method, params }));
   });
+  const evaluate = async (expr) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true })).result?.result?.value;
   try {
-    await send('Page.navigate', { url });
-    for (let i = 0; i < 100; i++) {
-      const href = (await send('Runtime.evaluate', { expression: 'location.href', returnByValue: true })).result?.result?.value || '';
-      if (href === url || href.startsWith(url)) {
-        const ready = (await send('Runtime.evaluate', { expression: 'document.readyState', returnByValue: true })).result?.result?.value;
-        if (ready === 'complete') return;
-      }
-      await new Promise((r) => setTimeout(r, 100));
+    const deadline = Date.now() + timeoutMs;
+    let href = '';
+    let tries = 0;
+    while (Date.now() < deadline) {
+      href = (await evaluate('location.href')) || href;
+      const matches = href === url || href.startsWith(url);
+      if (matches && (await evaluate('document.readyState')) === 'complete') return;
+      if (!matches && tries++ % 10 === 0) await send('Page.navigate', { url }).catch(() => {});
+      await new Promise((r) => setTimeout(r, 500));
     }
+    throw new Error(`openPage: ${url} did not load within ${timeoutMs} ms (last href: ${href || 'empty'})`);
   } finally {
     ws.close();
   }

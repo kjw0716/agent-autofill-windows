@@ -17,7 +17,7 @@ function binaryFor(root, dir) {
   const candidates = process.platform === 'win32'
     ? [path.join(root, dir, 'chrome-win', 'chrome.exe'), path.join(root, dir, 'chrome-win64', 'chrome.exe')]
     : process.platform === 'darwin'
-      ? [path.join(root, dir, 'chrome-mac', 'Chromium.app', 'Contents', 'MacOS', 'Chromium')]
+      ? [path.join(root, dir, 'chrome-mac-arm64', 'Chromium.app', 'Contents', 'MacOS', 'Chromium'), path.join(root, dir, 'chrome-mac', 'Chromium.app', 'Contents', 'MacOS', 'Chromium')]
       : [path.join(root, dir, 'chrome-linux', 'chrome'), path.join(root, dir, 'chrome-linux64', 'chrome')];
   return candidates.find((p) => fs.existsSync(p));
 }
