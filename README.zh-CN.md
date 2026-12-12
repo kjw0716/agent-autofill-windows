@@ -30,7 +30,7 @@
 
 本仓库是 [nyo-solutions/agent-signin](https://github.com/nyo-solutions/agent-signin)（Apache-2.0）
 的 Windows 分支：Chrome 原生消息、授权弹窗、socket 桥接和测试套件都改成了 Windows 可用，
-CI 在 Windows 与 macOS 上都是绿的。
+CI 在 `windows-latest` 上跑完整测试套件。
 
 ## 工具一览
 
@@ -134,8 +134,9 @@ node src\cli.js list
 - 授权弹窗改为 PowerShell WinForms 窗口（拒绝 / 允许 1 小时 / 永久允许）。
 - 本地凭证库支持 `vault_file` 持久化，重启后登录仍在。
 - `bw`（Bitwarden CLI）支持 Node 脚本和 `.cmd` 包装。
-- 测试与 CI：假 `bw`、socket 桥接、Playwright Chromium 路径、原生消息注册全部跨平台；
-  Windows 与 macOS 上 `npm test` 均为 40/40。
+- 测试：假 `bw`、socket 桥接、Playwright Chromium 路径、原生消息注册全部跨平台；
+  Windows 上 `npm test` 为 40/40，CI 在 `windows-latest` 运行；macOS/Linux 走上游路径，
+  本地安装 Playwright Chromium 后可跑同一套测试。
 
 ## 开发
 

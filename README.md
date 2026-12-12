@@ -33,7 +33,7 @@ the page's origin in the browser, and types it into the page.
 
 This repository is a Windows-focused fork of [nyo-solutions/agent-signin](https://github.com/nyo-solutions/agent-signin)
 (Apache-2.0): Chrome native messaging, the approval dialog, sockets and the test suite are ported so
-the whole thing installs and runs on Windows 10/11 and stays green in CI on Windows and macOS.
+the whole thing installs and runs on Windows 10/11, and CI runs the full suite on windows-latest.
 
 ## What it does
 
@@ -148,8 +148,9 @@ environment variables (`AGENT_AUTOFILL_*`) work too. See upstream's
 - Approval dialog is a PowerShell WinForms window (Deny / Allow 1 hour / Always allow).
 - The local vault can persist to `vault.json` (`vault_file`), so registrations survive restarts.
 - `bw` (Bitwarden CLI) accepts Node scripts and `.cmd` wrappers, which Windows cannot exec directly.
-- Tests and CI: fake `bw`, socket bridges, Playwright Chromium paths and native-host registration are
-  all cross-platform; `npm test` is green on Windows and macOS.
+- Tests: fake `bw`, socket bridges, Playwright Chromium paths and native-host registration are
+  cross-platform; `npm test` is green on Windows, and CI runs it on `windows-latest`. macOS and Linux
+  use the upstream code paths; run the suite locally there after installing Playwright Chromium.
 
 ## Development
 
